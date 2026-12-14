@@ -14,6 +14,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Security
 
+- Built with Go 1.26.12, which fixes GO-2026-7037, GO-2026-7039, GO-2026-7049, GO-2026-7051 and GO-2026-7052 in `net/http` and `mime/multipart`.
 - Saving a connection reads the token, provider, URL, name and connection ID only from the form body. Values in the URL query string are ignored, so tokens never travel in URLs and a link cannot choose the connection that receives a token.
 
 ## [0.2.0] - 2026-10-24
