@@ -8,7 +8,7 @@ The workflow adapts [ocms-go's test gate](https://github.com/olegiv/ocms-go/blob
 | --- | --- |
 | `make build` | Compile with Go 1.27.5 |
 | `make test` | All packages with the race detector and `-count=1`, bypassing cached test results |
-| `make lint` | gofmt and golangci-lint v2.15.0: staticcheck, errcheck, errorlint, govet, revive, gocritic, duplication and complexity checks |
+| `make lint` | gofmt and golangci-lint v2.16.0: staticcheck, errcheck, errorlint, govet, revive, gocritic, duplication and complexity checks |
 | `make check` | Tests, lint, vet, tidy diff, module checksums, govulncheck v1.9.0 and browser checksums |
 | `make commit-check` | Export the exact index to a temporary directory and run `make build check`; reject an empty index or an index changed during checks |
 | `make pr-check` | Check the exact public index against the release manifest, then ShellCheck, actionlint v1.7.12 and Gitleaks v8.30.1 in a temporary export; requires ShellCheck on PATH |
