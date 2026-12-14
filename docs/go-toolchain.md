@@ -7,7 +7,7 @@ Decision reviewed on **14 December 2026**. Go **1.27.5** is the module minimum a
 | Version | Project status | Reason |
 | --- | --- | --- |
 | Go 1.17 | Unsupported and incompatible | Missing language/library features and too old for the selected dependencies. |
-| Go 1.26.x | Previous pin, below the module minimum | 1.26.12 fixes the known advisories and is the fallback if 1.27.5 reproduces the GitLab timeout. A Linux container build of 1.26.10 validated and collected from the self-managed GitLab; 1.26.11 and 1.26.12 were not revalidated against it. |
+| Go 1.26.x | Previous pin, below the module minimum | 1.26.12 fixes the known advisories. If 1.27.5 reproduces the GitLab timeout, the fallback is a rebuild from `ba14cc3`, the last revision pinned to it. A Linux container build of 1.26.10 validated and collected from the self-managed GitLab; 1.26.11 and 1.26.12 were not revalidated against it. |
 | Go 1.27.0–1.27.4 | Below the module minimum | govulncheck reports GO-2026-7037, GO-2026-7039, GO-2026-7049, GO-2026-7051 and GO-2026-7052 for 1.27.4 through the application's `net/http` and `mime/multipart` use; 1.27.5 fixes them. An earlier 1.27 build timed out against the self-managed GitLab. |
 | Go 1.27.5 | Pinned; live GitLab validation pending | `make check` passes, including govulncheck. Not yet validated against the self-managed GitLab where the earlier 1.27 build timed out. |
 
@@ -40,7 +40,7 @@ These are observations from local troubleshooting, not an upstream bug diagnosis
 
 Rebuilding a Go application changes its embedded runtime and standard library, including the HTTPS client, even when application source is unchanged. Go's source compatibility policy allows security fixes and bug fixes to change behavior. Release notes describe TLS changes in both [Go 1.26](https://go.dev/doc/go1.26#crypto/tls) and [Go 1.27](https://go.dev/doc/go1.27#crypto/tls); those notes alone do not identify the cause of this timeout.
 
-The workaround was therefore a supported, patched, tested compiler selection, and 1.26.12 remains the fallback if a 1.27.5 build reproduces the timeout. There is no `InsecureSkipVerify`, forced legacy cipher suite, TLS downgrade, or application-wide `GODEBUG` workaround. Certificate failures still require fixing the hostname, certificate chain, or system/corporate CA trust. See [connection troubleshooting](operations.md#provider-connection-troubleshooting).
+The workaround was therefore a supported, patched, tested compiler selection, and a Go 1.26.12 build of `ba14cc3`, the last revision pinned to it, remains the fallback if a 1.27.5 build reproduces the timeout. There is no `InsecureSkipVerify`, forced legacy cipher suite, TLS downgrade, or application-wide `GODEBUG` workaround. Certificate failures still require fixing the hostname, certificate chain, or system/corporate CA trust. See [connection troubleshooting](operations.md#provider-connection-troubleshooting).
 
 ## How the pin is enforced
 
@@ -86,4 +86,4 @@ Before changing the selected toolchain:
 5. Update the module's patched minimum and the exact build selection consistently in `go.mod`, Makefile, every workflow, release script, Dockerfile (tag and digest), README, operations/contribution guidance, and agent instructions. Rebuild release archives with the selected compiler and review their generated third-party notices; keep generated notices out of the repository.
 6. Record the normal/failure results, tested tree, and remaining limits. Replace the running executable only within the user's authorized update workflow; stop at any existing commit/push/publication approval boundary.
 
-The move to 1.27.5 passed the synthetic checks (`make check`, including govulncheck). Step 2 has not been repeated for 1.27.5: the only live validation against the self-managed GitLab is the earlier 1.26.10 Linux container run. Validate the connection and a read-only collection with a 1.27.5 build before replacing a running executable; if the timeout returns, rebuild with Go 1.26.12 rather than weakening TLS. Native macOS revalidation against that service also remains open.
+The move to 1.27.5 passed the synthetic checks (`make check`, including govulncheck). Step 2 has not been repeated for 1.27.5: the only live validation against the self-managed GitLab is the earlier 1.26.10 Linux container run. Validate the connection and a read-only collection with a 1.27.5 build before replacing a running executable; if the timeout returns, rebuild from `ba14cc3`, the last revision pinned to Go 1.26.12, with its own Make targets, rather than weakening TLS; a Go 1.26.12 compiler cannot build this revision, whose `go.mod` requires 1.27.5. Native macOS revalidation against that service also remains open.
