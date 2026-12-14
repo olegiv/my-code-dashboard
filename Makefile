@@ -1,7 +1,7 @@
 .PHONY: help build run start stop status demo test lint check test-gate commit-check pr-check package-check install-test-gate release docker-build docker-check docker-up
 
 # Keep TLS behavior consistent across local, CI, and release builds.
-export GOTOOLCHAIN := go1.26.12
+export GOTOOLCHAIN := go1.27.5
 
 # Development builds append the commit, plus -dirty for uncommitted tracked
 # changes; release builds and checkouts without Git print the plain version.
@@ -36,7 +36,7 @@ test: ## Run all tests with the race detector, uncached
 
 lint: ## Check gofmt and run golangci-lint
 	@test -z "$$(gofmt -l cmd internal scripts)" || { gofmt -l cmd internal scripts; exit 1; }
-	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./...
+	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 run ./...
 
 check: test lint ## Run tests, lint, vet, module checks, govulncheck and asset checksums
 	go vet ./...

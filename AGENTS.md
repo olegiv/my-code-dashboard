@@ -11,7 +11,7 @@ My Code Dashboard is maintained by Oleg Ivanchenko. The GitHub owner is `olegiv`
 
 ## Commands
 
-Use **Go 1.26.12**, also the module's minimum compiler version. Make targets and the release script select it. Prefix direct Go commands with `GOTOOLCHAIN=go1.26.12`; the module minimum does not force a newer installed Go to use an older compiler. Keep the minimum and exact build selection consistent across `go.mod`, Makefile, workflows, release script, Dockerfile, and documentation; `scripts/gate/toolchain_test.go` enforces it for build files.
+Use **Go 1.27.5**, also the module's minimum compiler version. Make targets and the release script select it. Prefix direct Go commands with `GOTOOLCHAIN=go1.27.5`; the module minimum does not force a newer installed Go to use an older compiler. Keep the minimum and exact build selection consistent across `go.mod`, Makefile, workflows, release script, Dockerfile, and documentation; `scripts/gate/toolchain_test.go` enforces it for build files.
 
 Read [the toolchain decision](docs/go-toolchain.md) for the Go 1.17 incompatibilities, the observed Go 1.27 TLS issue, and the evidence needed to update the pin. Do not present the historical timeout as a diagnosed upstream bug.
 
@@ -51,14 +51,14 @@ Keep the daily 09:00 Europe/Zurich schedule DST-aware, persist catch-up/retry st
 - Never put tokens in chat, URLs, command arguments, logs, examples, or source. Use OS credential storage or the explicitly provisioned private Linux credential-file option; do not add an automatic plaintext fallback.
 - Keep corporate hostnames, private identifiers, imported findings, databases, backups, live screenshots, and audit logs outside version control. Public examples, tests, and fixtures use generic hosts and synthetic data.
 - Persist only allowlisted finding fields. Request hidden secret values where supported and redact regardless. Do not store raw provider responses, source snippets, or literal secrets.
-- Escape provider content, validate links, and retain strict CSP, CSRF/cross-origin protection, and host checks. Do not disable certificate verification or weaken TLS to fix connectivity. Go 1.27 reproduced a provider handshake problem; preserve the tested pin until a replacement is verified.
+- Escape provider content, validate links, and retain strict CSP, CSRF/cross-origin protection, and host checks. Do not disable certificate verification or weaken TLS to fix connectivity. An earlier Go 1.27 build reproduced a provider handshake problem; the 1.27.5 pin still needs live validation against that provider (see the toolchain decision), and the fallback is a rebuild from `ba14cc3`, the last revision pinned to Go 1.26.12 (this revision's `go.mod` rejects a 1.26 compiler).
 - Keep corporate report processing local unless the user explicitly authorizes a different storage destination. See [SECURITY.md](SECURITY.md) and [provider guidance](docs/providers.md).
 
 ## Dependencies and distribution
 
 Preserve GPL-3.0-only headers in original code and all upstream notices. Browser assets are pinned under `internal/web/assets/vendor`; use the Alpine CSP build. When updating assets, retain licenses, update recorded checksums/notices, and verify CSP and HTMX behavior in a browser. No frontend build pipeline is needed.
 
-For Go dependency changes, run `GOTOOLCHAIN=go1.26.12 go mod tidy` and the relevant checks. Keep SQLite and its libc dependency compatible. Review [CONTRIBUTING.md](CONTRIBUTING.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Packaging generates full notices for each binary's runtime components; keep those generated files in ignored distribution artifacts, with no checked-in license inventory or generated license directory.
+For Go dependency changes, run `GOTOOLCHAIN=go1.27.5 go mod tidy` and the relevant checks. Keep SQLite and its libc dependency compatible. Review [CONTRIBUTING.md](CONTRIBUTING.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Packaging generates full notices for each binary's runtime components; keep those generated files in ignored distribution artifacts, with no checked-in license inventory or generated license directory.
 
 `bash scripts/release.sh 0.3.0-dev` prepares local archives and corresponding source in ignored `dist/`; it does not publish. Record release notes in `CHANGELOG.md` (Keep a Changelog). `/release-gh-prepare` drafts a GitHub release; only the maintainer publishes it, which creates the tag. Update `scripts/release-files.txt` when adding intended public files; both builds and archives use only that manifest's temporary source tree, and the container image builds only manifest-listed files. Preserve dependency source/notices, checksums, and exclusion of runtime data and macOS metadata. Include these agent instructions in source distributions.
 
