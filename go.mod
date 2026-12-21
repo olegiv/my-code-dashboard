@@ -7,7 +7,7 @@ go 1.27.5
 ignore ./output
 
 require (
-	github.com/zalando/go-keyring v0.2.8
+	github.com/zalando/go-keyring v0.2.9
 	modernc.org/sqlite v1.64.0
 )
 
